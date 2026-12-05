@@ -57,5 +57,6 @@ function populateWeatherHistory() {
     .then(console.log('all done'));
 }
 
-WeatherDay.retrieveByMonthDayRange('11-27', '11-29');
+const wds = await WeatherDay.retrieveByMonthDayRange('12-29', '01-03');
+console.log(wds);
 

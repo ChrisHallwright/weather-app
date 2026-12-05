@@ -50,9 +50,23 @@ class WeatherDay {
 
   static async retrieveByMonthDayRange(mdFrom, mdTo) {
     const db = await WeatherDay.init();
-    const range = IDBKeyRange.bound(mdFrom, mdTo);
-    const result = await db.getAllFromIndex('weatherday', 'by_monthDay', range);
-    console.log(result);
+    try {
+      let result;
+      let range;
+      if (mdFrom > mdTo) {
+        range = IDBKeyRange.bound(mdFrom, '12-31');
+        result = await db.getAllFromIndex('weatherday', 'by_monthDay', range);
+        range = IDBKeyRange.bound('01-01', mdTo);
+        const result2 = await db.getAllFromIndex('weatherday', 'by_monthDay', range);
+        result = result.concat(result2);
+      } else {
+        range = IDBKeyRange.bound(mdFrom, mdTo);
+        result = await db.getAllFromIndex('weatherday', 'by_monthDay', range);
+      }
+      return result;
+    } catch (error) {
+      console.error(error);
+    }
   }
 
 }
