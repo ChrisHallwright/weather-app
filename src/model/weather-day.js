@@ -48,24 +48,13 @@ class WeatherDay {
     return result;
   }
 
-  /*   static all = [];
-  
-    static loadAll() {
-      Collection.all = [];
-      for (const item of dataIO.retrieveAll('weather-day')) {
-        let props = [];
-        for (const prop in item) {
-          props.push(item[prop]);
-        }
-        new Collection(...props);
-      }
-    }
-  
-    destroy() {
-      dataIO.deleteItem('weather-day', this.date);
-      let i = Collection.all.indexOf(this);
-      Collection.all.splice(i, 1); 
-    }*/
+  static async retrieveByMonthDayRange(mdFrom, mdTo) {
+    const db = await WeatherDay.init();
+    const range = IDBKeyRange.bound(mdFrom, mdTo);
+    const result = await db.getAllFromIndex('weatherday', 'by_monthDay', range);
+    console.log(result);
+  }
+
 }
 
 export default WeatherDay;

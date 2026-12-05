@@ -12,7 +12,7 @@ async function weather(day, returnData = false) {
       const url = encodeURI(`https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${location}/${day}?unitGroup=metric&include=current&elements=datetime,tempmax,tempmin,precip,precipcover,humidity,windspeed,winddir,description`);
       const response = await fetch(url);
       if (!response.ok) {
-        throw 'Weather Visual Crossing bad request - status: ' + response.status;
+        throw `Weather Visual Crossing bad request for ${day} - status: ${response.status}`;
       }
       const wData = await response.json();
       if (returnData) {
@@ -43,7 +43,7 @@ function populateWeatherHistory() {
   let month = getMonth(startDay);
   let day = getDay(startDay);
 
-  while (year >= 1960) {
+  while (year >= 1970) {
     let day1 = new Date(year, month, day);
     for (let i = 1; i < 16; i++) {
       dates.push(addDays(day1, -i));
@@ -57,4 +57,5 @@ function populateWeatherHistory() {
     .then(console.log('all done'));
 }
 
+WeatherDay.retrieveByMonthDayRange('11-27', '11-29');
 
