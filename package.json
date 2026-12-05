@@ -27,6 +27,7 @@
     "webpack-dev-server": "^6.1.0"
   },
   "dependencies": {
-    "date-fns": "^4.4.0"
+    "date-fns": "^4.4.0",
+    "idb": "^8.0.4"
   }
 }
