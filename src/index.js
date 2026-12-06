@@ -130,9 +130,14 @@ async function getAverages() {
 }
 
 //populateWeatherHistory();
-(async function() {
-const yearAverages = await getAverages();
- new Chart(
+
+// Chart!
+const chartType = document.querySelector('#chart-type');
+chartType.addEventListener('change', chartAverages);
+
+async function chartAverages(e) {
+  const yearAverages = await getAverages();
+  let currentChart = new Chart(
     document.getElementById('weatherdays'),
     {
       type: 'bar',
@@ -140,14 +145,14 @@ const yearAverages = await getAverages();
         labels: yearAverages.map(row => row.year),
         datasets: [
           {
-            label: 'Precipitation by year',
-            data: yearAverages.map(row => row.precip)
+            label: `Avge of last 15 days ${e.target.selectedOptions[0].textContent} by year`,
+            data: yearAverages.map(row => row[e.target.value])
           }
         ]
       }
     }
   );
-})();
+};
 
 
 
