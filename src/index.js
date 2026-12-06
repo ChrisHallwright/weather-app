@@ -137,6 +137,10 @@ chartType.addEventListener('change', chartAverages);
 
 async function chartAverages(e) {
   const yearAverages = await getAverages();
+  const oldChart = Chart.getChart('weatherdays');
+  if (oldChart) {
+    oldChart.destroy();
+  }
   let currentChart = new Chart(
     document.getElementById('weatherdays'),
     {
