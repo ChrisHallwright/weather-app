@@ -9,21 +9,22 @@
 
 <body>
   <h1>Weather App</h1>
-  <p>
+  <p class="location">
     <select name="location" id="location">
       <option value="">-- Select a location --</option>
       <option value="Fitzroy North,Australia">Fitzroy North,Australia</option>
     </select>
-  </p>
-  <p>
+
     <label for="new-location">
       <span>.. or add a location: </span>
       <input id="new-location" type="text">
     </label>
   </p>
 
+  <br>
   <p>
     <select name="chart-type" id="chart-type">
+      <option value="">-- Select a chart type --</option>
       <option value="tempmax">Maximum temperature</option>
       <option value="tempmin">Minimum temperature</option>
       <option value="precip">Precipitation</option>
@@ -33,7 +34,11 @@
     </select>
   </p>
 
+
   <div style="width: 800px;"><canvas id="weatherdays"></canvas></div>
+
+  <br>
+  <p id="update-stats"></p>
 
 </body>
 

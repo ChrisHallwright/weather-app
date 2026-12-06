@@ -4,3 +4,12 @@
   margin: 0;
   box-sizing: border-box;
 }
+
+#location {
+  margin-top: 10px;
+}
+
+#update-stats {
+  font-size: small;
+  margin-left: 5px;
+}

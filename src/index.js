@@ -63,7 +63,7 @@ function fifteenDays(endYear) {
   return result;
 }
 
-function populateWeatherHistory() {
+async function populateWeatherHistory() {
   let dates = [];
 
   let year = getYear(startOfYesterday());
@@ -76,7 +76,8 @@ function populateWeatherHistory() {
   Promise.all(dates.map(date => weather(date)))
     .then((values) => {
       const added = values.reduce((t, i) => t + i, 0);
-      console.log(`${added} weather day records added`);
+      const stats = document.querySelector('#update-stats');
+      stats.textContent = `${added} weather day records added`;
     });
 }
 
@@ -129,7 +130,7 @@ async function getAverages() {
   return yearAverages;
 }
 
-//populateWeatherHistory();
+await populateWeatherHistory();
 
 // Chart!
 const chartType = document.querySelector('#chart-type');
