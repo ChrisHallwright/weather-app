@@ -3,11 +3,15 @@ import { startOfYesterday, formatISO, addDays, getYear, getMonth, getDay } from 
 import WeatherDay from './model/weather-day.js';
 import Address from './model/address.js';
 import { setParameter, getParameter } from './model/parameter.js';
+import Chart from 'chart.js/auto';
 
 async function weather(day, returnData = false) {
   const location = getParameter('address-in-use');
   try {
     const storedDay = await WeatherDay.retrieve(day);
+    if (storedDay && !returnData) {
+      return 0;
+    }
     if (!storedDay || returnData) {
       const url = encodeURI(`https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${location}/${day}?unitGroup=metric&include=current&elements=datetime,tempmax,tempmin,precip,precipcover,humidity,windspeed,winddir,description`);
       const response = await fetch(url);
@@ -20,6 +24,7 @@ async function weather(day, returnData = false) {
       } else {
         const wd = new WeatherDay(wData);
         wd.store();
+        return 1;
       }
     }
   } catch (error) {
@@ -35,28 +40,115 @@ async function setLocation(address) {
   adr.store();
 }
 
+function fifteenDays(endYear) {
+  let result = [];
+
+  let startDay = startOfYesterday();
+  let month = getMonth(startDay);
+  let day = startDay.getDate();
+  let day1 = new Date(endYear, month, day);
+  let iso;
+  for (let i = 0; i < 15; i++) {
+    iso = formatISO(addDays(day1, -i)).slice(0, 10);
+    if (iso >= '1970-01-01') {
+      result.push(iso);
+    }
+  }
+
+  // Ensure only full fifteen days are returned - i.e. none at start of 1970
+  if (result.length < 15) {
+    result = [];
+  }
+
+  return result;
+}
+
 function populateWeatherHistory() {
   let dates = [];
 
-  let startDay = startOfYesterday();
-  let year = getYear(startDay);
-  let month = getMonth(startDay);
-  let day = getDay(startDay);
+  let year = getYear(startOfYesterday());
 
   while (year >= 1970) {
-    let day1 = new Date(year, month, day);
-    for (let i = 1; i < 16; i++) {
-      dates.push(addDays(day1, -i));
-    }
+    dates = dates.concat(fifteenDays(year))
     year -= 1;
   }
 
-  dates = dates.map(d => formatISO(d).slice(0, 10));
-
   Promise.all(dates.map(date => weather(date)))
-    .then(console.log('all done'));
+    .then((values) => {
+      const added = values.reduce((t, i) => t + i, 0);
+      console.log(`${added} weather day records added`);
+    });
 }
 
-const wds = await WeatherDay.retrieveByMonthDayRange('12-29', '01-03');
-console.log(wds);
+async function getAverages() {
+  const dayRange = fifteenDays(2020).sort();
+  const mdFrom = dayRange[0].slice(5)
+  const mdTo = dayRange.at(-1).slice(5)
+  const wds = await WeatherDay.retrieveByMonthDayRange(mdFrom, mdTo);
+  wds.sort((wd1, wd2) => {
+    return wd1.date > wd2.date ? 0 : -1
+  });
+
+  let yearAverages = [];
+
+  let year, tots, avg;
+  let i = 0;
+  while (i < wds.length) {
+    year = wds[i].year;
+    tots = {
+      'tempmax': 0,
+      'tempmin': 0,
+      'precip': 0,
+      'precipcover': 0,
+      'humidity': 0,
+      'windspeed': 0
+    };
+    let j = 0;
+    while (j < 15 && i < wds.length) {
+      tots.tempmax += wds[i].tempmax;
+      tots.tempmin += wds[i].tempmin;
+      tots.precip += wds[i].precip;
+      tots.precipcover += wds[i].precipcover;
+      tots.humidity += wds[i].humidity;
+      tots.windspeed += wds[i].windspeed;
+      i++;
+      j++;
+    }
+    avg = {
+      'year': year,
+      'tempmax': Math.round(tots.tempmax / 1.5) / 10,
+      'tempmin': Math.round(tots.tempmin / 1.5) / 10,
+      'precip': Math.round(tots.precip / 1.5) / 10,
+      'precipcover': Math.round(tots.precipcover / 1.5) / 10,
+      'humidity': Math.round(tots.humidity / 1.5) / 10,
+      'windspeed': Math.round(tots.windspeed / 1.5) / 10
+    };
+    yearAverages.push(avg);
+  }
+
+  return yearAverages;
+}
+
+//populateWeatherHistory();
+(async function() {
+const yearAverages = await getAverages();
+ new Chart(
+    document.getElementById('weatherdays'),
+    {
+      type: 'bar',
+      data: {
+        labels: yearAverages.map(row => row.year),
+        datasets: [
+          {
+            label: 'Precipitation by year',
+            data: yearAverages.map(row => row.precip)
+          }
+        ]
+      }
+    }
+  );
+})();
+
+
+
 
