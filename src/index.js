@@ -8,6 +8,14 @@ import Chart from 'chart.js/auto';
 Address.loadAll();
 const sel = document.querySelector('#location');
 
+function refreshChart() {
+  const oldChart = Chart.getChart('weatherdays');
+  if (oldChart) {
+    const chartType = document.querySelector('#chart-type');
+    chartType.dispatchEvent(new Event('change'));
+  }
+}
+
 // Select address to display
 let opt;
 for (let adr of Address.all) {
@@ -22,11 +30,7 @@ for (let adr of Address.all) {
 }
 sel.addEventListener('change', (e) => {
   setParameter('address-in-use', e.target.value);
-  const oldChart = Chart.getChart('weatherdays');
-  if (oldChart) {
-    const chartType = document.querySelector('#chart-type');
-    chartType.dispatchEvent(new Event('change'));
-  }
+  refreshChart();
 });
 
 const dt = document.querySelector('#date-to');
@@ -36,6 +40,7 @@ dt.addEventListener('change', (e) => {
     alert('Please choose a date before today to ensure we only load historical data.');
     dt.value = formatISO(startOfYesterday()).slice(0, 10);
   }
+  refreshChart();
 });
 
 async function weather(day, returnData = false) {
@@ -218,7 +223,10 @@ async function getAverages() {
 }
 
 const loadBtn = document.querySelector('button#load');
-loadBtn.addEventListener('click', populateWeatherHistory);
+loadBtn.addEventListener('click', (e) => {
+  populateWeatherHistory();
+  refreshChart();
+});
 
 // Chart!
 const chartType = document.querySelector('#chart-type');
