@@ -22,6 +22,11 @@ for (let adr of Address.all) {
 }
 sel.addEventListener('change', (e) => {
   setParameter('address-in-use', e.target.value);
+  const oldChart = Chart.getChart('weatherdays');
+  if (oldChart) {
+    const chartType = document.querySelector('#chart-type');
+    chartType.dispatchEvent(new Event('change'));
+  }
 });
 
 const dt = document.querySelector('#date-to');
