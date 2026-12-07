@@ -49,7 +49,12 @@ async function weather(day, returnData = false) {
       const url = encodeURI(`https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${location}/${day}?unitGroup=metric&include=current&elements=datetime,tempmax,tempmin,precip,precipcover,humidity,windspeed,winddir,description`);
       const response = await fetch(url);
       if (!response.ok) {
-        throw `Weather Visual Crossing bad request for ${day} - status: ${response.status}`;
+        if (response.status === 429) {
+          const limitReason = await response.text();
+          return limitReason;
+        } else {
+          throw `Weather Visual Crossing bad request for ${day} - status: ${response.status}`;
+        }
       }
       const wData = await response.json();
       if (returnData) {
@@ -61,7 +66,7 @@ async function weather(day, returnData = false) {
       }
     }
   } catch (error) {
-    console.error(error);
+    alert(error);
   }
 }
 
@@ -140,9 +145,22 @@ async function populateWeatherHistory() {
 
   Promise.all(dates.map(date => weather(date)))
     .then((values) => {
-      const added = values.reduce((t, i) => t + i, 0);
+      // Filter any undefined results from thrown errors
+      const validValues = values.filter((item) => item !== undefined);
+      // Extract any 'too many request' errors from the Weather Visual Crossing API
+      let tmrErrArray = Array.from(new Set(validValues));
+      tmrErrArray = tmrErrArray.filter((item) => item !== 0 && item !== 1);
+      
+      if (tmrErrArray.length) {
+        return tmrErrArray[0];
+      } else {
+        const added = validValues.reduce((t, i) => t + i, 0);
+        return `${added} weather day records added`;
+      }
+    })
+    .then(result => {
       const stats = document.querySelector('#update-stats');
-      stats.textContent = `${added} weather day records added`;
+        stats.textContent = result;
     })
     .then(setTimeout(() => {
       const stats = document.querySelector('#update-stats');
