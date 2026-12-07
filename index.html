@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather</title>
+<script defer src="main.js"></script></head>
+
+<body>
+  <h1>Weather Trends</h1>
+  <div class="settings">
+    <p class="location">
+      <select name="location" id="location">
+        <option value="">-- Select a location --</option>
+      </select>
+
+      <label for="new-location">
+        <span>.. or add a location: </span>
+        <input id="new-location" type="text">
+      </label>
+    </p>
+
+    <button id="load">Load weather records</button>
+
+    <label for="date-to">
+      <span>Date to:</span>
+      <input id="date-to" type="date">
+    </label>
+
+  </div>
+
+  <p id="update-stats"></p>
+
+  <select name="chart-type" id="chart-type">
+    <option value="">-- Select a chart type --</option>
+    <option value="tempmax">Maximum temperature (degC)</option>
+    <option value="tempmin">Minimum temperature (degC)</option>
+    <option value="precip">Precipitation (mm)</option>
+    <option value="precipcover">Precipitation Cover (%)</option>
+    <option value="humidity">Humidity (%)</option>
+    <option value="windspeed">Wind Speed (kph)</option>
+  </select>
+
+  <div style="width: 800px;"><canvas id="weatherdays"></canvas></div>
+
+</body>
+
+</html>
