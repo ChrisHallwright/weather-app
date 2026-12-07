@@ -1,5 +1,5 @@
 import './styles.css';
-import { startOfYesterday, formatISO, addDays, getYear, getMonth, getDay } from 'date-fns';
+import { startOfYesterday, formatISO, addDays, getYear, getMonth, getDate } from 'date-fns';
 import WeatherDay from './model/weather-day.js';
 import Address from './model/address.js';
 import { setParameter, getParameter } from './model/parameter.js';
@@ -24,6 +24,14 @@ sel.addEventListener('change', (e) => {
   setParameter('address-in-use', e.target.value);
 });
 
+const dt = document.querySelector('#date-to');
+dt.value = formatISO(startOfYesterday()).slice(0, 10);
+dt.addEventListener('change', (e) => {
+  if (e.target.value > formatISO(startOfYesterday()).slice(0, 10)) {
+    alert('Please choose a date before today to ensure we only load historical data.');
+    dt.value = formatISO(startOfYesterday()).slice(0, 10);
+  }
+});
 
 async function weather(day, returnData = false) {
   const location = getParameter('address-in-use');
@@ -92,10 +100,11 @@ Note there is a risk of exceeding your query quota if you have a free account!`)
 
 function fifteenDays(endYear) {
   let result = [];
+  const dt = document.querySelector('#date-to');
 
-  let startDay = startOfYesterday();
+  let startDay = dt.value;
   let month = getMonth(startDay);
-  let day = startDay.getDate();
+  let day = getDate(startDay);
   let day1 = new Date(endYear, month, day);
   let iso;
   for (let i = 0; i < 15; i++) {
@@ -116,7 +125,8 @@ function fifteenDays(endYear) {
 async function populateWeatherHistory() {
   let dates = [];
 
-  let year = getYear(startOfYesterday());
+  const dt = document.querySelector('#date-to');
+  let year = getYear(dt.value);
 
   while (year >= 1970) {
     dates = dates.concat(fifteenDays(year))
