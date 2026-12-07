@@ -143,7 +143,11 @@ async function populateWeatherHistory() {
       const added = values.reduce((t, i) => t + i, 0);
       const stats = document.querySelector('#update-stats');
       stats.textContent = `${added} weather day records added`;
-    });
+    })
+    .then(setTimeout(() => {
+      const stats = document.querySelector('#update-stats');
+      stats.textContent = '';
+    }, 8000));
 }
 
 async function getAverages() {
