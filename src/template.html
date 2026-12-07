@@ -9,36 +9,40 @@
 
 <body>
   <h1>Weather App</h1>
-  <p class="location">
-    <select name="location" id="location">
-      <option value="">-- Select a location --</option>
-      <option value="Fitzroy North,Australia">Fitzroy North,Australia</option>
-    </select>
+  <div class="settings">
+    <p class="location">
+      <select name="location" id="location">
+        <option value="">-- Select a location --</option>
+      </select>
 
-    <label for="new-location">
-      <span>.. or add a location: </span>
-      <input id="new-location" type="text">
+      <label for="new-location">
+        <span>.. or add a location: </span>
+        <input id="new-location" type="text">
+      </label>
+    </p>
+
+    <button id="load">Load weather records</button>
+
+    <label for="date-to">
+      <span>Date to:</span>
+      <input id="date-to" type="date">
     </label>
-  </p>
 
-  <br>
-  <p>
-    <select name="chart-type" id="chart-type">
-      <option value="">-- Select a chart type --</option>
-      <option value="tempmax">Maximum temperature</option>
-      <option value="tempmin">Minimum temperature</option>
-      <option value="precip">Precipitation</option>
-      <option value="precipcover">Precipitation Cover (%)</option>
-      <option value="humidity">Humidity</option>
-      <option value="windspeed">Wind Speed</option>
-    </select>
-  </p>
+  </div>
 
+  <p id="update-stats"></p>
+
+  <select name="chart-type" id="chart-type">
+    <option value="">-- Select a chart type --</option>
+    <option value="tempmax">Maximum temperature (degC)</option>
+    <option value="tempmin">Minimum temperature (degC)</option>
+    <option value="precip">Precipitation (mm)</option>
+    <option value="precipcover">Precipitation Cover (%)</option>
+    <option value="humidity">Humidity (%)</option>
+    <option value="windspeed">Wind Speed (kph)</option>
+  </select>
 
   <div style="width: 800px;"><canvas id="weatherdays"></canvas></div>
-
-  <br>
-  <p id="update-stats"></p>
 
 </body>
 

@@ -5,6 +5,26 @@ import Address from './model/address.js';
 import { setParameter, getParameter } from './model/parameter.js';
 import Chart from 'chart.js/auto';
 
+Address.loadAll();
+const sel = document.querySelector('#location');
+
+// Select address to display
+let opt;
+for (let adr of Address.all) {
+  opt = document.createElement('option');
+  opt.textContent = adr.address;
+
+  if (adr.address === getParameter('address-in-use')) {
+    opt.selected = true;
+  }
+
+  sel.appendChild(opt);
+}
+sel.addEventListener('change', (e) => {
+  setParameter('address-in-use', e.target.value);
+});
+
+
 async function weather(day, returnData = false) {
   const location = getParameter('address-in-use');
   try {
@@ -32,13 +52,43 @@ async function weather(day, returnData = false) {
   }
 }
 
-async function setLocation(address) {
-  setParameter('address-in-use', address);
-  const isoDate = formatISO(startOfYesterday()).slice(0, 10);
-  const wData = await weather(isoDate, true);
-  const adr = new Address(wData);
-  adr.store();
-}
+const locNew = document.querySelector('#new-location');
+locNew.addEventListener('change', async (e) => {
+  const newAdr = e.target.value.trim();
+  if (newAdr) {
+    try {
+      if (Address.all.find(adr => adr.address == newAdr)) {
+        throw `We already know '${newAdr}' as a location.`;
+      } else {
+        const priorAddress = getParameter('address-in-use');
+        setParameter('address-in-use', e.target.value);
+        const isoDate = formatISO(startOfYesterday()).slice(0, 10);
+        const wData = await weather(isoDate, true);
+        if (wData) {
+          if (window.confirm(
+            `The new location '${newAdr}' resolves to the following full address:
+            ${wData.resolvedAddress}
+            
+Please confirm if you want to start a new series of Weather Visual Crossing requests for this address.
+Note there is a risk of exceeding your query quota if you have a free account!`)) {
+            const adr = new Address(wData);
+            adr.store();
+            window.location.reload();
+          } else {
+            setParameter('address-in-use', priorAddress);
+            e.target.value = '';
+          }
+        } else {
+          setParameter('address-in-use', priorAddress);
+          throw `Invalid address: '${e.target.value}'`;
+        }
+      }
+    } catch (error) {
+      e.target.value = '';
+      alert(error);
+    }
+  }
+});
 
 function fifteenDays(endYear) {
   let result = [];
@@ -130,7 +180,8 @@ async function getAverages() {
   return yearAverages;
 }
 
-await populateWeatherHistory();
+const loadBtn = document.querySelector('button#load');
+loadBtn.addEventListener('click', populateWeatherHistory);
 
 // Chart!
 const chartType = document.querySelector('#chart-type');

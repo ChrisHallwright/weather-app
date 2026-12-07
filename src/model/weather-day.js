@@ -23,18 +23,22 @@ class WeatherDay {
   static async init() {
     const addressInUse = getParameter('address-in-use');
     const adr = Address.retrieve(addressInUse);
-    const dbName = adr.latLongTo1DP;
+    try {
+      const dbName = adr.latLongTo1DP;
 
-    const db = await openDB(dbName, 1, {
-      upgrade(db) {
-        if (!db.objectStoreNames.contains('weatherday')) {
-          const objectStore = db.createObjectStore('weatherday', { keyPath: 'date' });
-          objectStore.createIndex('by_monthDay', 'monthDay');
-          objectStore.createIndex('by_year', 'year');
+      const db = await openDB(dbName, 1, {
+        upgrade(db) {
+          if (!db.objectStoreNames.contains('weatherday')) {
+            const objectStore = db.createObjectStore('weatherday', { keyPath: 'date' });
+            objectStore.createIndex('by_monthDay', 'monthDay');
+            objectStore.createIndex('by_year', 'year');
+          }
         }
-      }
-    });
-    return db;
+      });
+      return db;
+    } catch (e) {
+      return e;
+    }
   }
 
   async store() {
@@ -43,9 +47,13 @@ class WeatherDay {
   }
 
   static async retrieve(pk) {
-    const db = await WeatherDay.init();
-    const result = await db.get('weatherday', pk);
-    return result;
+    try {
+      const db = await WeatherDay.init();
+      const result = await db.get('weatherday', pk);
+      return result;
+    } catch (e) {
+      return e;
+    }
   }
 
   static async retrieveByMonthDayRange(mdFrom, mdTo) {

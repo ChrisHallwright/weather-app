@@ -5,11 +5,43 @@
   box-sizing: border-box;
 }
 
+body {
+  margin-left: 15px;
+}
+
+h1 {
+  margin-bottom: 15px;
+}
+
+div.settings {
+  display: grid;
+  grid-template-columns: 250px 450px;
+  grid-template-rows: 60px 50px;
+}
+
+p.location {
+  grid-column: 1 / 3;
+}
+
+p.location label {
+  margin-left: 20px;
+}
+
 #location {
   margin-top: 10px;
 }
 
+button#load {
+  height: 30px;
+  border-radius: 7px;
+}
+
+div.settings label {
+  margin-left: 20px;
+}
+
 #update-stats {
   font-size: small;
-  margin-left: 5px;
+  margin-bottom: 25px;
+  margin-left: 15px;
 }

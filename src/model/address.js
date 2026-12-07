@@ -28,11 +28,7 @@ class Address {
   static loadAll() {
     Address.all = [];
     for (const item of dataIO.retrieveAll('address')) {
-      let props = [];
-      for (const prop in item) {
-        props.push(item[prop]);
-      }
-      new Address(...props);
+      Address.all.push(item);
     }
   }
 
