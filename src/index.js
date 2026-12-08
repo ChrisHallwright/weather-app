@@ -151,21 +151,25 @@ async function populateWeatherHistory() {
   Promise.all(dates.map(date => weather(date)))
     .then((values) => {
       // Filter any undefined results from thrown errors
-      const validValues = values.filter((item) => item !== undefined);
+      let validValues = values.filter((item) => item !== undefined);
+
       // Extract any 'too many request' errors from the Weather Visual Crossing API
       let tmrErrArray = Array.from(new Set(validValues));
       tmrErrArray = tmrErrArray.filter((item) => item !== 0 && item !== 1);
-      
+      let errString = ''
       if (tmrErrArray.length) {
-        return tmrErrArray[0];
-      } else {
-        const added = validValues.reduce((t, i) => t + i, 0);
-        return `${added} weather day records added`;
+        for (let err of tmrErrArray) {
+          errString += '; ' + err;
+          validValues = validValues.filter((item) => item !== err);
+        }
       }
+      
+      const added = validValues.reduce((t, i) => t + i, 0);
+      return `${added} weather day records added${errString}`;
     })
     .then(result => {
       const stats = document.querySelector('#update-stats');
-        stats.textContent = result;
+      stats.textContent = result;
     })
     .then(setTimeout(() => {
       const stats = document.querySelector('#update-stats');
