@@ -87,7 +87,7 @@ locNew.addEventListener('change', async (e) => {
         setParameter('address-in-use', e.target.value);
         const isoDate = formatISO(startOfYesterday()).slice(0, 10);
         const wData = await weather(isoDate, true);
-        if (wData) {
+        if (wData.resolvedAddress) {
           if (window.confirm(
             `The new location '${newAdr}' resolves to the following full address:
             ${wData.resolvedAddress}
@@ -103,7 +103,11 @@ Note there is a risk of exceeding your query quota if you have a free account!`)
           }
         } else {
           setParameter('address-in-use', priorAddress);
-          throw `Invalid address: '${e.target.value}'`;
+          if (wData) {
+            throw `Error checking address validity (using Weather Visual Crossing):\n${wData}`;
+          } else {
+            throw `Invalid address: '${e.target.value}'`;
+          }
         }
       }
     } catch (error) {
@@ -163,7 +167,7 @@ async function populateWeatherHistory() {
           validValues = validValues.filter((item) => item !== err);
         }
       }
-      
+
       const added = validValues.reduce((t, i) => t + i, 0);
       return `${added} weather day records added${errString}`;
     })
