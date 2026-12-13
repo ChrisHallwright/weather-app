@@ -128,7 +128,7 @@ function fifteenDays(endYear) {
   let iso;
   for (let i = 0; i < 15; i++) {
     iso = formatISO(addDays(day1, -i)).slice(0, 10);
-    if (iso >= '1970-01-01') {
+    if (iso > '1970-01-01') {
       result.push(iso);
     }
   }
