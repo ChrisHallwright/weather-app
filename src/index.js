@@ -57,6 +57,8 @@ async function weather(day, returnData = false) {
         if (response.status === 429) {
           const limitReason = await response.text();
           return limitReason;
+        } else if (response.status === 400) {
+          throw `Invalid location '${location}'`;
         } else {
           throw `Weather Visual Crossing bad request for ${day} - status: ${response.status}`;
         }
@@ -79,15 +81,15 @@ const locNew = document.querySelector('#new-location');
 locNew.addEventListener('change', async (e) => {
   const newAdr = e.target.value.trim();
   if (newAdr) {
+    const priorAddress = getParameter('address-in-use');
     try {
       if (Address.all.find(adr => adr.address == newAdr)) {
         throw `We already know '${newAdr}' as a location.`;
       } else {
-        const priorAddress = getParameter('address-in-use');
         setParameter('address-in-use', e.target.value);
         const isoDate = formatISO(startOfYesterday()).slice(0, 10);
         const wData = await weather(isoDate, true);
-        if (wData.resolvedAddress) {
+        if (!!wData && wData.resolvedAddress) {
           if (window.confirm(
             `The new location '${newAdr}' resolves to the following full address:
             ${wData.resolvedAddress}
@@ -105,13 +107,12 @@ Note there is a risk of exceeding your query quota if you have a free account!`)
           setParameter('address-in-use', priorAddress);
           if (wData) {
             throw `Error checking address validity (using Weather Visual Crossing):\n${wData}`;
-          } else {
-            throw `Invalid address: '${e.target.value}'`;
           }
         }
       }
     } catch (error) {
       e.target.value = '';
+      setParameter('address-in-use', priorAddress);
       alert(error);
     }
   }
